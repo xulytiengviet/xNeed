@@ -1,0 +1,16 @@
+{
+  "jobs": 1000,
+  "replays": 1000,
+  "paid_calls": 1000,
+  "replay_calls": 0,
+  "balance": {
+    "scope": "demo",
+    "unit": "credit",
+    "limit": 12500,
+    "spent": 3625,
+    "reserved": 0,
+    "available": 8875
+  },
+  "unique_fixtures": 8,
+  "first_run_calls": 2000
+}
