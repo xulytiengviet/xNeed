@@ -1,0 +1,8 @@
+{
+  "table": [0, 0, 0, 1, 0, 1, 1, 1],
+  "prices": [1, 2, 3],
+  "positive_pct": [50, 90, 10],
+  "remaining": 5,
+  "facts": [-1, 0, 0],
+  "version": "two-of-three/v1"
+}

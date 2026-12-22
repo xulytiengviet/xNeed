@@ -1,0 +1,9 @@
+{
+  "table": [0, 0, 0, 1, 0, 1, 1, 1],
+  "prices": [1, 2, 3],
+  "positive_pct": [50, 90, 10],
+  "budget": 6,
+  "bounds": [[40, 60], [80, 95], [5, 20]],
+  "order": [0, 1, 2],
+  "version": "two-of-three/v1"
+}

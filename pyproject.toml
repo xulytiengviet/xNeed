@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xneed"
+version = "0.2.0"
+description = "Exact, budget-aware selection of binary tool calls for AI agents"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{name = "Long Ngo"}]
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/xulytiengviet/xNeed"
+Documentation = "https://xulytiengviet.github.io/xNeed/"
+Issues = "https://github.com/xulytiengviet/xNeed/issues"
+
+[project.scripts]
+xneed = "xneed.__main__:main"
+
+[tool.setuptools]
+packages = ["xneed"]
+
+[tool.setuptools.package-data]
+xneed = ["py.typed"]

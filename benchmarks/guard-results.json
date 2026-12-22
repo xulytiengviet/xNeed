@@ -1,0 +1,267 @@
+{
+  "narrow": {
+    "version": "v1",
+    "budget": 6,
+    "order": [
+      0,
+      1,
+      2
+    ],
+    "choice": "ADAPTIVE",
+    "candidate_savings": [
+      "2/5",
+      "21/20"
+    ],
+    "worst": 6,
+    "tree": {
+      "test": 0,
+      "price": 1,
+      "pair": [
+        2,
+        3
+      ],
+      "minus": {
+        "test": 2,
+        "price": 3,
+        "pair": [
+          2,
+          6
+        ],
+        "minus": {
+          "decision": -1
+        },
+        "plus": {
+          "test": 1,
+          "price": 2,
+          "pair": [
+            4,
+            6
+          ],
+          "minus": {
+            "decision": -1
+          },
+          "plus": {
+            "decision": 1
+          }
+        }
+      },
+      "plus": {
+        "test": 1,
+        "price": 2,
+        "pair": [
+          1,
+          3
+        ],
+        "minus": {
+          "test": 2,
+          "price": 3,
+          "pair": [
+            1,
+            5
+          ],
+          "minus": {
+            "decision": -1
+          },
+          "plus": {
+            "decision": 1
+          }
+        },
+        "plus": {
+          "decision": 1
+        }
+      }
+    }
+  },
+  "wide": {
+    "version": "v1",
+    "budget": 6,
+    "order": [
+      0,
+      1,
+      2
+    ],
+    "choice": "FIXED",
+    "candidate_savings": [
+      "-3/2",
+      "9/10"
+    ],
+    "worst": 6,
+    "tree": {
+      "test": 0,
+      "price": 1,
+      "pair": [
+        2,
+        3
+      ],
+      "minus": {
+        "test": 1,
+        "price": 2,
+        "pair": [
+          4,
+          6
+        ],
+        "minus": {
+          "decision": -1
+        },
+        "plus": {
+          "test": 2,
+          "price": 3,
+          "pair": [
+            2,
+            6
+          ],
+          "minus": {
+            "decision": -1
+          },
+          "plus": {
+            "decision": 1
+          }
+        }
+      },
+      "plus": {
+        "test": 1,
+        "price": 2,
+        "pair": [
+          1,
+          3
+        ],
+        "minus": {
+          "test": 2,
+          "price": 3,
+          "pair": [
+            1,
+            5
+          ],
+          "minus": {
+            "decision": -1
+          },
+          "plus": {
+            "decision": 1
+          }
+        },
+        "plus": {
+          "decision": 1
+        }
+      }
+    }
+  },
+  "budget_path": {
+    "version": "v1",
+    "budget": 4,
+    "order": [
+      1,
+      2,
+      0
+    ],
+    "choice": "ADAPTIVE_ONLY",
+    "tree": {
+      "test": 0,
+      "price": 1,
+      "pair": [
+        2,
+        3
+      ],
+      "minus": {
+        "test": 2,
+        "price": 3,
+        "pair": [
+          0,
+          4
+        ],
+        "minus": {
+          "decision": -1
+        },
+        "plus": {
+          "decision": 1
+        }
+      },
+      "plus": {
+        "test": 1,
+        "price": 2,
+        "pair": [
+          1,
+          3
+        ],
+        "minus": {
+          "decision": -1
+        },
+        "plus": {
+          "decision": 1
+        }
+      }
+    },
+    "worst": 4
+  },
+  "interval_cases": 500,
+  "trees": 500,
+  "bench": [
+    {
+      "n": 3,
+      "choice": "ADAPTIVE",
+      "guard": {
+        "median_ms": 0.07779,
+        "peak_bytes": 11312,
+        "runs_ns": [
+          80231,
+          77788,
+          73472,
+          94103,
+          80291,
+          74623,
+          73131
+        ]
+      }
+    },
+    {
+      "n": 5,
+      "choice": "ADAPTIVE",
+      "guard": {
+        "median_ms": 0.51435,
+        "peak_bytes": 46908,
+        "runs_ns": [
+          526968,
+          526016,
+          521278,
+          500247,
+          511253,
+          514348,
+          501629
+        ]
+      }
+    },
+    {
+      "n": 7,
+      "choice": "ADAPTIVE",
+      "guard": {
+        "median_ms": 5.74102,
+        "peak_bytes": 348404,
+        "runs_ns": [
+          5558559,
+          5804510,
+          5466239,
+          5483976,
+          5741946,
+          8357333,
+          5741025
+        ]
+      }
+    },
+    {
+      "n": 9,
+      "choice": "ADAPTIVE",
+      "guard": {
+        "median_ms": 72.75616,
+        "peak_bytes": 3369888,
+        "runs_ns": [
+          75239971,
+          71726187,
+          72815796,
+          71243766,
+          81028839,
+          70952787,
+          72756165
+        ]
+      }
+    }
+  ]
+}
