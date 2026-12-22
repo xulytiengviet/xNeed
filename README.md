@@ -100,3 +100,11 @@ Use trusted local inputs for verification. Keep authorization, payment, data fre
 Long Ngo proposed xNeed as a way to combine checkable relevance, hard budgets and a conservative policy switch for AI agents. It builds on [sequential testing](https://doi.org/10.1016/0022-247X(84)90064-7), [stochastic Boolean function evaluation](https://arxiv.org/abs/2208.03810), [independent condition effects](https://ntrs.nasa.gov/citations/20010057789), [imprecise probability trees](https://doi.org/10.1016/j.artint.2008.03.001) and [robust baseline comparisons](https://proceedings.neurips.cc/paper_files/paper/2016/hash/9a3d458322d70046f63dfd8b0153ece4-Abstract.html).
 
 Copyright © 2026 Long Ngo. Distributed under the [MIT License](LICENSE).
+
+## Website
+
+Open [docs/index.html](docs/index.html) in a browser. It is a self-contained static site with relative asset links. It can also run offline after downloading the repository. The cost lab implements the two-of-three special case. It exports input for the general Python solver.
+
+The website source lives in `main/docs`. The `gh-pages` publishing branch contains the contents of that directory at its root. Keep the two in sync when publishing changes.
+
+Run `python -m tests.check_web` with Node.js installed to compare the JavaScript and Python decisions on 504 configurations and 4,032 outcomes. The optional layout test uses Chrome and Playwright. CI checks six viewport widths, all eight vote combinations on desktop and mobile, and every preset.
