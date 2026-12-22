@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f2">
+  <meta name="description" content="Explore xNeed, a tool-call planning algorithm proposed by Long Ngo. Follow a decision tree, compare costs, and test a hard budget in your browser.">
+  <meta name="author" content="Long Ngo">
+  <meta property="og:title" content="xNeed — Is the next tool call worth it?">
+  <meta property="og:description" content="Long Ngo’s algorithm for choosing which binary check an AI agent should run next. With a working simulator and Python reference implementation.">
+  <meta property="og:type" content="article">
+  <title>xNeed — Planning tool calls for AI agents · Long Ngo</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./model.js" defer></script>
+  <script src="./page.js" defer></script>
+</head>
+<body>
+<a href="#main" class="skip">Skip to article</a>
+<header>
+  <div class="wrap mast">
+    <a class="brand" href="#top" aria-label="xNeed home" id="top"><img src="./mark.svg" alt="" width="36" height="36">xNeed</a>
+    <nav aria-label="Sections"><a href="#algorithm">Algorithm</a><a href="#lab">Cost lab</a><a href="#python">Python</a><a href="#evidence">Evidence</a></nav>
+    <a class="source" href="https://github.com/xulytiengviet/xNeed">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<main id="main">
+  <section class="wrap hero" aria-labelledby="headline">
+    <div class="lead">
+      <div class="eyebrow"><i></i> xNeed <span>/</span> Research note 01</div>
+      <h1 id="headline">Is the next<br>tool call <em>worth&nbsp;it?</em></h1>
+      <p class="abstract">xNeed helps an AI agent choose what to check next. It shows how an answer could change the decision and keeps every possible path within budget.</p>
+      <p class="by">Proposed by <strong>Long Ngo</strong> <span>·</span> <a href="https://github.com/xulytiengviet/xNeed/blob/main/LICENSE" rel="license">MIT License</a></p>
+      <div class="hero-actions"><a class="primary" href="#lab">Try the cost lab <span aria-hidden="true">↓</span></a><a class="text-link" href="#algorithm">Read the algorithm</a></div>
+    </div>
+    <figure class="trace" aria-label="Interactive two-out-of-three decision tree">
+      <figcaption><span class="figcode">Fig. 01 <span>/</span> Live decision tree</span><span id="meter">0 / 6 credits</span></figcaption>
+      <p class="rule">Two matching results settle the decision.</p>
+      <svg id="tree" viewBox="0 0 474 245" role="img" aria-labelledby="tree-title tree-desc">
+        <title id="tree-title">The next check depends on the first result</title>
+        <desc id="tree-desc">Start with A. A pass leads to B and a failure leads to C. A split requires the remaining check.</desc>
+        <g class="paths">
+          <path id="edge-p" d="M237 51V59 Q237 71 225 71H132Q120 71 120 83V92"/>
+          <path id="edge-n" d="M237 51V59 Q237 71 249 71H342Q354 71 354 83V92"/>
+          <path id="edge-pp" d="M120 138V145Q120 157 108 157H74Q62 157 62 169V180"/>
+          <path id="edge-pn" d="M120 138V145Q120 157 132 157H166Q178 157 178 169V180"/>
+          <path id="edge-np" d="M354 138V145Q354 157 342 157H308Q296 157 296 169V180"/>
+          <path id="edge-nn" d="M354 138V145Q354 157 366 157H400Q412 157 412 169V180"/>
+        </g>
+        <g class="edge-labels">
+          <text x="166" y="62">Pass</text><text x="308" y="62">Fail</text>
+          <text x="78" y="147">Pass</text><text x="161" y="147">Fail</text>
+          <text x="311" y="147">Pass</text><text x="397" y="147">Fail</text>
+        </g>
+        <g id="node-root" class="node current" transform="translate(237 29)"><circle r="22"/><text y="6">A</text><text class="price" x="36" y="4">1 cr</text></g>
+        <g id="node-p" class="node" transform="translate(120 115)"><circle r="22"/><text y="6">B</text><text class="price" x="36" y="4">2 cr</text></g>
+        <g id="node-n" class="node" transform="translate(354 115)"><circle r="22"/><text y="6">C</text><text class="price" x="36" y="4">3 cr</text></g>
+        <g id="node-pp" class="node end" transform="translate(62 201)"><rect x="-39" y="-18" width="78" height="36" rx="18"/><text y="5">Accept</text></g>
+        <g id="node-pn" class="node" transform="translate(178 201)"><circle r="22"/><text y="6">C</text><text class="price bottom" y="41">3 cr</text></g>
+        <g id="node-np" class="node" transform="translate(296 201)"><circle r="22"/><text y="6">B</text><text class="price bottom" y="41">2 cr</text></g>
+        <g id="node-nn" class="node end" transform="translate(412 201)"><rect x="-39" y="-18" width="78" height="36" rx="18"/><text y="5">Reject</text></g>
+      </svg>
+      <div class="step-row">
+        <div aria-live="polite" aria-atomic="true"><p id="prompt">What did A return?</p><div class="small" id="path">Choose a result to trace a path.</div></div>
+        <div class="choices"><button id="fail" type="button">Fail</button><button class="solid" id="pass" type="button">Pass</button><button type="button" id="replay" title="Reset the example" aria-label="Reset the example">↺</button></div>
+      </div>
+    </figure>
+    <noscript>The interactive examples require JavaScript. The worked example and Python instructions below are available without it.</noscript>
+  </section>
+
+  <section class="line" id="algorithm">
+    <div class="wrap chapter">
+      <div class="section-tag"><span>01</span> The algorithm</div>
+      <article>
+        <h2>What could change the answer?</h2>
+        <p>Imagine three services reviewing a record. Each reports a pass or a fail. Two passes accept the record. Two failures reject it. A costs one credit, B costs two and C costs three.</p>
+        <p>Suppose A fails. The agent could call B next because it costs less. But B passes 90% of the time, so it usually leaves the vote tied. C fails 90% of the time, so it usually settles the question immediately.</p>
+        <div class="math-pair">
+          <div><span class="figcode">B first</span><strong>2 + 0.9 × 3 = 4.70</strong><small>Expected credits after A fails</small></div>
+          <div><span class="figcode">C first</span><strong>3 + 0.1 × 2 = 3.20</strong><small>Expected credits after A fails</small></div>
+        </div>
+        <h3>First, show why the call matters.</h3>
+        <p>xNeed keeps one of three values for each check. A negative result is −1, an unknown result is 0 and a positive result is +1. For a proposed call to C, it finds two complete cases consistent with the observations so far.</p>
+        <figure class="pair">
+          <table><caption class="sr">Two possible cases after A fails</caption>
+            <thead><tr><th scope="col">Case</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">Decision</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">2</th><td>−1</td><td>+1</td><td class="focus">−1</td><td>Reject</td></tr>
+              <tr><th scope="row">6</th><td>−1</td><td>+1</td><td class="focus">+1</td><td>Accept</td></tr>
+            </tbody>
+          </table>
+          <figcaption>Only C differs. These are possible completions, so B’s positive value is hypothetical. The pair establishes that C can change the decision.</figcaption>
+        </figure>
+        <h3>Then, plan for both outcomes.</h3>
+        <p>For each relevant check, xNeed adds its price to the expected cost of finishing after either answer. It discards a choice if even one branch could exceed the remaining budget. It then selects the feasible choice with the lowest expected cost.</p>
+        <dl class="states">
+          <div><dt>ASK</dt><dd>Request the chosen check. Its result can still affect the decision.</dd></div>
+          <div><dt>DONE</dt><dd>Stop when every remaining combination gives the same answer.</dd></div>
+          <div><dt>HOLD</dt><dd>Pause before spending if no plan guarantees completion within budget.</dd></div>
+        </dl>
+        <details><summary>Recurrence, assumptions and complexity</summary>
+          <p>Let <i>s</i> be the known results, <i>b</i> the remaining budget, <i>cᵢ</i> the price and <i>pᵢ</i> the probability of a pass. Write <i>sᵢ⁺</i> and <i>sᵢ⁻</i> for the states after observing test <i>i</i>.</p>
+          <div class="formula">V(s, b) = minᵢ { cᵢ + pᵢ V(sᵢ⁺, b − cᵢ) + (1 − pᵢ) V(sᵢ⁻, b − cᵢ) }</div>
+          <p>A settled decision costs zero. An infeasible state has infinite cost. Ties favor lower worst-case cost, then the lower test index. Every read removes one unknown, so planning terminates.</p>
+          <p>With fixed prices, the same observed state always has the same remaining budget within a run. The solver caches at most 3ⁿ states, with up to n choices per state. A world set can occupy 2ⁿ bits. The reference implementation limits n to nine.</p>
+          <p>The nominal planner assumes independent binary responses, fixed prices and stable outcomes. Missing responses and timeouts require separate handling. Treating a missing response as a fail would change the rule.</p>
+        </details>
+      </article>
+    </div>
+  </section>
+
+  <section class="lab line" id="lab" aria-labelledby="lab-title">
+    <div class="wrap">
+      <div class="section-tag"><span>02</span> Interactive cost lab</div>
+      <div class="lab-head"><h2 id="lab-title">Change the odds.</h2><button id="reset" type="button">↺ &nbsp; Reset values</button></div>
+      <p class="intro">Adjust the price and pass rate of each check. The lab compares the same two-of-three rule across all eight possible outcomes. All credits are simulated.</p>
+      <div class="presets" aria-label="Example settings">
+        <button data-preset="standard" type="button" aria-pressed="true">Worked example</button>
+        <button data-preset="uncertain" type="button" aria-pressed="false">Wider uncertainty</button>
+        <button data-preset="limited" type="button" aria-pressed="false">Tight budget</button>
+      </div>
+      <div class="workbench">
+        <div class="inputs">
+          <div class="input-heading figcode"><span>Tool</span><span>Price · credits</span><span>Pass rate</span></div>
+          <div id="controls"></div>
+          <div class="cap">
+            <label for="budget">Total budget</label><input id="budget" type="range" min="0" max="24" value="6"><output for="budget" id="budget-value">6</output>
+          </div>
+          <label class="check"><input type="checkbox" id="wide"> Allow 10–90% pass rates for B and C</label>
+          <p class="small" id="limits"></p>
+        </div>
+        <div class="outputs">
+          <div class="output-heading"><span class="figcode">Expected credits per record</span><strong id="policy"></strong></div>
+          <div id="bars"></div>
+          <div aria-live="polite" aria-atomic="true"><h3 id="advice"></h3><p id="reason"></p></div>
+          <div class="small" id="band"></div>
+        </div>
+      </div>
+      <details>
+        <summary>How the uncertainty check works</summary>
+        <p>The agent starts with A → B → C as its approved fallback. Both policies stop at the second matching result. For every combination, xNeed subtracts the candidate’s cost from the fallback’s cost. It computes the lowest and highest possible expected difference across the stated probability intervals.</p>
+        <p>Each interval applies to every prefix in A, B, C order. For example, C’s interval must hold for each pair of A and B results. These are assumptions about conditional probabilities. A marginal pass rate alone cannot justify them. The normal intervals extend 10 percentage points each way, clipped to 5–95%.</p>
+        <p>When both plans fit, xNeed adopts the candidate only if the lower bound is positive. The best fixed order is a separate comparison across all six permutations. The guard compares against the approved fallback.</p>
+      </details>
+      <details><summary>Reproduce these inputs in Python</summary>
+        <p>Save the current input as <code>case.json</code> and run <code>python -m xneed guard case.json</code> in the repository.</p>
+        <div class="codebox"><button type="button" class="copy" data-copy="request">Copy JSON</button><pre id="request"></pre></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="wrap chapter" id="python">
+    <div class="section-tag"><span>03</span> Python</div>
+    <article>
+      <h2>Try it in your agent.</h2>
+      <p>The Python 3.10+ reference implementation runs locally with no runtime dependencies. From a fresh checkout, run the bundled example.</p>
+      <div class="codebox"><button class="copy" data-copy="shell" type="button">Copy</button><pre id="shell">git clone https://github.com/xulytiengviet/xNeed.git
+cd xNeed
+python -m xneed demo</pre></div>
+      <p>To reproduce the decision after A fails, pass in the five remaining credits and mark B and C unknown.</p>
+      <div class="codebox"><button class="copy" data-copy="python-code" type="button">Copy</button><pre id="python-code"><b>from</b> xneed <b>import</b> plan, threshold, verify
+
+inputs = dict(
+    table=threshold(3, 2),
+    prices=[1, 2, 3],
+    positive_pct=[50, 90, 10],
+    facts=[-1, 0, 0],
+    remaining=5,
+)
+result = plan(**inputs)
+<b>assert</b> verify(result, **inputs)
+print(result["status"], result["test"], result["pair"])
+<span># ASK 2 [2, 6]  ·  Test 2 is C</span></pre></div>
+      <p>Use <code>guard()</code> before the first check to select a complete policy. The host application retains control of permissions, payments and budget reservations. xNeed only recommends reads.</p>
+      <a class="text-link" href="https://github.com/xulytiengviet/xNeed#readme">View the API and examples ↗</a>
+    </article>
+  </section>
+
+  <section class="line" id="evidence">
+    <div class="wrap chapter">
+      <div class="section-tag"><span>04</span> Evidence</div>
+      <article>
+        <h2>What the example shows.</h2>
+        <p>The adaptive plan costs <strong>3.75 credits</strong> on average, compared with <strong>4.50</strong> for the best fixed order with early stopping. That is a 16.7% reduction under the example’s assumptions. The specialized Salloum–Breuer–Ben-Dov strategy also reaches 3.75 and runs faster in our threshold benchmark.</p>
+        <p>Now swap B’s and C’s actual pass rates while keeping the old plan. Its average cost rises to <strong>5.75</strong> credits. The fixed A → B → C plan still averages 4.50. This reversal is why the guard tests estimates over a range.</p>
+        <p>These are exact expectations for a synthetic model. They do not measure live API costs, response accuracy, inference latency or token use.</p>
+        <div class="evidence-links">
+          <a href="https://github.com/xulytiengviet/xNeed/blob/main/benchmarks/results.json"><span>48,384 exhaustive decision cases</span><span>JSON ↗</span></a>
+          <a href="https://github.com/xulytiengviet/xNeed/blob/main/benchmarks/guard-results.json"><span>500 interval checks and 500 random policies</span><span>JSON ↗</span></a>
+          <a href="https://github.com/xulytiengviet/xNeed/actions/workflows/ci.yml"><span>Build and test history</span><span>CI ↗</span></a>
+        </div>
+        <h3>Origins and related work</h3>
+        <p>Long Ngo proposed xNeed to combine a checkable reason for each tool call, a hard spending limit and an uncertainty check. Its mathematical ingredients draw on existing research.</p>
+        <ol class="references">
+          <li><a href="https://doi.org/10.1016/0022-247X(84)90064-7">Salloum &amp; Breuer, 1984</a> · Optimal sequential testing for threshold rules.</li>
+          <li><a href="https://ntrs.nasa.gov/citations/20010057789">NASA, 2001</a> · Showing the independent effect of a condition.</li>
+          <li><a href="https://doi.org/10.1016/j.artint.2008.03.001">de Cooman &amp; Hermans, 2008</a> · Imprecise probability trees.</li>
+          <li><a href="https://proceedings.neurips.cc/paper_files/paper/2016/hash/9a3d458322d70046f63dfd8b0153ece4-Abstract.html">Ghavamzadeh, Petrik &amp; Chow, 2016</a> · Robust policy improvement.</li>
+          <li><a href="https://arxiv.org/abs/2208.03810">Hellerstein et al., 2022</a> · Adaptive and fixed Boolean evaluation.</li>
+        </ol>
+      </article>
+    </div>
+  </section>
+</main>
+<footer class="line"><div class="wrap"><span>© 2026 Long Ngo &nbsp;·&nbsp; xNeed v0.2.0</span><a href="https://github.com/xulytiengviet/xNeed/blob/main/LICENSE">MIT License</a><a href="#top">Back to top ↑</a></div></footer>
+</body>
+</html>
