@@ -1,0 +1,381 @@
+[
+  {
+    "message": {
+      "request": {
+        "protocol": "xneed/0.3",
+        "scope": "demo",
+        "request_id": "job-1",
+        "input_ref": "item-1",
+        "unit": "credit",
+        "profile": "paid-api",
+        "revision": "example-1",
+        "tools": [
+          {
+            "id": "fresh_cache",
+            "price": 0,
+            "pass_pct": 70,
+            "bounds": [
+              50,
+              85
+            ]
+          },
+          {
+            "id": "paid_lookup",
+            "price": 8,
+            "pass_pct": 95,
+            "bounds": [
+              80,
+              99
+            ]
+          }
+        ],
+        "budget": 8,
+        "table": [
+          0,
+          1,
+          1,
+          1
+        ]
+      },
+      "history": [
+        {
+          "tool": "fresh_cache",
+          "value": 1,
+          "evidence_ref": "read-0"
+        }
+      ]
+    },
+    "packet": {
+      "protocol": "xneed/0.3",
+      "scope": "demo",
+      "request_id": "job-1",
+      "input_ref": "item-1",
+      "unit": "credit",
+      "profile": "paid-api",
+      "revision": "example-1",
+      "strategy": "FIXED",
+      "step": 1,
+      "spent": 0,
+      "remaining": 8,
+      "status": "DONE",
+      "decision": 1,
+      "worst": 0,
+      "expected": "0"
+    }
+  },
+  {
+    "message": {
+      "request": {
+        "protocol": "xneed/0.3",
+        "scope": "demo",
+        "request_id": "job-1",
+        "input_ref": "item-1",
+        "unit": "credit",
+        "profile": "paid-api",
+        "revision": "example-1",
+        "tools": [
+          {
+            "id": "fresh_cache",
+            "price": 0,
+            "pass_pct": 70,
+            "bounds": [
+              50,
+              85
+            ]
+          },
+          {
+            "id": "paid_lookup",
+            "price": 8,
+            "pass_pct": 95,
+            "bounds": [
+              80,
+              99
+            ]
+          }
+        ],
+        "budget": 7,
+        "table": [
+          0,
+          1,
+          1,
+          1
+        ]
+      },
+      "history": []
+    },
+    "packet": {
+      "protocol": "xneed/0.3",
+      "scope": "demo",
+      "request_id": "job-1",
+      "input_ref": "item-1",
+      "unit": "credit",
+      "profile": "paid-api",
+      "revision": "example-1",
+      "strategy": "HOLD",
+      "step": 0,
+      "spent": 0,
+      "remaining": 7,
+      "status": "HOLD",
+      "reason": "no_guaranteed_path_within_budget"
+    }
+  },
+  {
+    "message": {
+      "request": {
+        "protocol": "xneed/0.3",
+        "scope": "demo",
+        "request_id": "job-1",
+        "input_ref": "item-1",
+        "unit": "credit",
+        "profile": "search",
+        "revision": "example-1",
+        "tools": [
+          {
+            "id": "local_index",
+            "price": 0,
+            "pass_pct": 65,
+            "bounds": [
+              45,
+              80
+            ]
+          },
+          {
+            "id": "web_search",
+            "price": 4,
+            "pass_pct": 25,
+            "bounds": [
+              15,
+              35
+            ]
+          },
+          {
+            "id": "specialist_search",
+            "price": 6,
+            "pass_pct": 80,
+            "bounds": [
+              70,
+              95
+            ]
+          }
+        ],
+        "budget": 10,
+        "table": [
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "history": [
+        {
+          "tool": "local_index",
+          "value": -1,
+          "evidence_ref": "read-0"
+        }
+      ]
+    },
+    "packet": {
+      "protocol": "xneed/0.3",
+      "scope": "demo",
+      "request_id": "job-1",
+      "input_ref": "item-1",
+      "unit": "credit",
+      "profile": "search",
+      "revision": "example-1",
+      "strategy": "ADAPTIVE",
+      "step": 1,
+      "spent": 0,
+      "remaining": 10,
+      "status": "ASK",
+      "tool": "specialist_search",
+      "price": 6,
+      "expected": "34/5",
+      "worst": 10,
+      "pair": [
+        0,
+        4
+      ],
+      "outcomes": [
+        0,
+        1
+      ]
+    }
+  },
+  {
+    "message": {
+      "request": {
+        "protocol": "xneed/0.3",
+        "scope": "demo",
+        "request_id": "job-1",
+        "input_ref": "item-1",
+        "unit": "credit",
+        "profile": "rag",
+        "revision": "example-1",
+        "tools": [
+          {
+            "id": "exact_passage",
+            "price": 0,
+            "pass_pct": 40,
+            "bounds": [
+              20,
+              65
+            ]
+          },
+          {
+            "id": "lexical_passages",
+            "price": 2,
+            "pass_pct": 70,
+            "bounds": [
+              45,
+              85
+            ]
+          },
+          {
+            "id": "vector_passages",
+            "price": 6,
+            "pass_pct": 75,
+            "bounds": [
+              45,
+              90
+            ]
+          }
+        ],
+        "budget": 8,
+        "table": [
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "history": [
+        {
+          "tool": "exact_passage",
+          "value": -1,
+          "evidence_ref": "read-0"
+        },
+        {
+          "tool": "lexical_passages",
+          "value": -1,
+          "evidence_ref": "read-1"
+        }
+      ]
+    },
+    "packet": {
+      "protocol": "xneed/0.3",
+      "scope": "demo",
+      "request_id": "job-1",
+      "input_ref": "item-1",
+      "unit": "credit",
+      "profile": "rag",
+      "revision": "example-1",
+      "strategy": "FIXED",
+      "step": 2,
+      "spent": 2,
+      "remaining": 6,
+      "status": "ASK",
+      "tool": "vector_passages",
+      "price": 6,
+      "expected": "6",
+      "worst": 6,
+      "pair": [
+        0,
+        4
+      ],
+      "outcomes": [
+        0,
+        1
+      ]
+    }
+  },
+  {
+    "message": {
+      "request": {
+        "protocol": "xneed/0.3",
+        "scope": "demo",
+        "request_id": "job-1",
+        "input_ref": "item-1",
+        "unit": "credit",
+        "profile": "data",
+        "revision": "example-1",
+        "tools": [
+          {
+            "id": "valid_schema",
+            "price": 0,
+            "pass_pct": 90,
+            "bounds": [
+              70,
+              98
+            ]
+          },
+          {
+            "id": "unique_record",
+            "price": 1,
+            "pass_pct": 85,
+            "bounds": [
+              65,
+              95
+            ]
+          },
+          {
+            "id": "valid_domain",
+            "price": 3,
+            "pass_pct": 90,
+            "bounds": [
+              70,
+              99
+            ]
+          }
+        ],
+        "budget": 4,
+        "table": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "history": [
+        {
+          "tool": "valid_schema",
+          "value": 1,
+          "evidence_ref": "read-0"
+        },
+        {
+          "tool": "unique_record",
+          "value": -1,
+          "evidence_ref": "read-1"
+        }
+      ]
+    },
+    "packet": {
+      "protocol": "xneed/0.3",
+      "scope": "demo",
+      "request_id": "job-1",
+      "input_ref": "item-1",
+      "unit": "credit",
+      "profile": "data",
+      "revision": "example-1",
+      "strategy": "FIXED",
+      "step": 2,
+      "spent": 1,
+      "remaining": 3,
+      "status": "DONE",
+      "decision": -1,
+      "worst": 0,
+      "expected": "0"
+    }
+  }
+]

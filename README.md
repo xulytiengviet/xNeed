@@ -1,24 +1,63 @@
-# xNeed
+# xNeed Protocol
 
-**Proposed by Long Ngo** · [MIT License](LICENSE) · Python 3.10+ · v0.2.0
+**Proposed by Long Ngo** · [MIT License](LICENSE) · Python 3.10+ · v0.3.0 · Draft wire format `xneed/0.3`
 
-An AI agent is about to pay for another check. Could the answer change its decision? xNeed finds two possible outcomes that demonstrate why a check matters, computes the least expensive order in expectation under a hard budget, and tests whether a change of plan still saves money when probability estimates vary.
+Before an AI agent pays for another read, can the answer still change its decision? xNeed recommends one check at a time, shows two possible cases where that check changes the result, and stops as soon as the decision is settled. The host can reserve the worst remaining cost and avoid duplicate dispatches across local workers.
 
-[Interactive article](https://xulytiengviet.github.io/xNeed/) · [Planner](xneed/_core.py) · [Uncertainty guard](xneed/_guard.py) · [Recorded experiment](benchmarks/results.json)
+[Interactive website](https://xulytiengviet.github.io/xNeed/) · [Protocol and host guide](PROTOCOL.md) · [JSON Schema](spec/xneed-0.3.schema.json) · [Test vectors](spec/vectors.json) · [Agent examples](examples/workloads.py)
 
-## Try the planner
+## Run four agents locally
 
-Clone the repository and run from its root. The reference implementation uses only the Python standard library at runtime.
+The Python core uses the standard library. No API keys or live services are needed. From a fresh checkout, try the following commands.
 
 ```sh
 git clone https://github.com/xulytiengviet/xNeed.git
 cd xNeed
+python -m examples.workloads
+python -m xneed next examples/protocol/search.json
+```
+
+| Workload | What the offline example does | Sample result |
+| --- | --- | --- |
+| [Paid API](examples/protocol/paid-api.json) | Check freshness, then compare a simulated x402 quote before a fallback read. | A fresh sample costs 0. A stale one triggers an 8-credit lookup. |
+| [Search](examples/protocol/search.json) | Look for all query terms locally and in two external source fixtures. | A specialist hit after a local miss costs 6 and skips web search. |
+| [RAG](examples/protocol/rag.json) | Try an exact match, lexical overlap and cosine similarity on fixture vectors. | The evidence points to handbook-8 or handbook-9. |
+| [Data processing](examples/protocol/data.json) | Check schema, duplicate IDs and coordinate bounds. | A duplicate costs 1 and skips the domain check. |
+
+All prices, probabilities and inputs are illustrative. RAG covers the retrieval decision. The host performs generation and checks citations. For a live integration supply a trusted read-only handler for every tool. Do not pass secrets or raw records to the planner.
+
+## Ask, observe and verify
+
+```python
+from xneed.protocol import decide, observation, profile, verify_decision
+
+job = profile("search", scope="research", request_id="job-42", input_ref="query-1")
+history = [observation("local_index", -1, "miss-1")]
+packet = decide(job, history)
+assert verify_decision(packet, job, history)
+assert packet["tool"] == "specialist_search" and packet["price"] == 6
+history.append(observation(packet["tool"], 1, "catalog-5"))
+assert decide(job, history)["status"] == "DONE"
+```
+
+Use `python -m xneed profile rag` to create a template and `python -m xneed next` to read a message from stdin. `ASK` recommends a read, `DONE` returns the decision and `HOLD` pauses dispatch. The host owns approvals. Tool outcomes must be stable binary observations with fixed costs. The protocol accepts zero-cost local reads and up to nine tools per decision.
+
+- [SQLite ledger](PROTOCOL.md#3-local-host-runtime) reserves the worst remaining cost, records outcomes and replays completed jobs by scope and request ID. An uncertain call stays held for reconciliation.
+- [Local MCP adapter](PROTOCOL.md#4-mcp-and-x402) adds `xneed_profile`, `xneed_decide` and `xneed_verify`. Install with `python -m pip install ".[mcp]"`, then let the client start `python -m xneed.mcp_server`.
+- [x402 offer matching](xneed/x402.py) compares one v2 exact quote to host-pinned terms. Signing, payments and settlement remain with the host.
+- [Replay experiment](benchmarks/replay-results.json) runs eight synthetic inputs over 1,000 distinct jobs and resubmits each job once. The initial runs made 2,000 handler calls, 1,000 at a positive simulated price. The 1,000 replays made zero additional calls. Reproduce with `python -m benchmarks.replay`. This tests local deduplication. It makes no prediction about production savings.
+
+## Try the planner
+
+The original planning and uncertainty APIs are available independently.
+
+```sh
 python -m xneed demo
 python -m xneed plan examples/plan.json
 python -m xneed guard examples/guard.json
 ```
 
-To install the package and the `xneed` command in a virtual environment, run `python -m pip install .`. Both JSON modes also read standard input if the path is omitted. The CLI accepts one UTF-8 object up to 64 KiB. Invalid input exits with code 2. A valid HOLD decision returns JSON and exits with code 0.
+To install the package and the `xneed` command in a virtual environment, run `python -m pip install .`. The plan, guard and next modes also read standard input if the path is omitted. The CLI accepts one UTF-8 object up to 64 KiB. Invalid input exits with code 2. A valid HOLD decision returns JSON and exits with code 0.
 
 ## A decision you can verify
 
@@ -93,7 +132,7 @@ The independent tree enumerator checks 256 Boolean functions × 27 partial state
 
 This research implementation supports 1–9 stable binary reads with fixed prices. The nominal optimization assumes independent outcomes. Every complete assignment must be possible. The policy optimizes expected read cost subject to a worst-case completion constraint. It cannot determine whether a supplied rule is appropriate or whether a provider reports the truth.
 
-Use trusted local inputs for verification. Keep authorization, payment, data freshness and atomic budget reservations with the host application. A timeout is an unknown result. Stop and reconcile failures before continuing. This library performs no network calls, payments or writes to downstream systems.
+Use trusted local inputs for verification. Keep authorization, payment, data freshness and atomic budget reservations with the host application. A timeout is an unknown result. Stop and reconcile failures before continuing. The core makes no network calls. The ledger invokes only the handlers you register.
 
 ## Attribution and prior work
 
@@ -103,7 +142,7 @@ Copyright © 2026 Long Ngo. Distributed under the [MIT License](LICENSE).
 
 ## Website
 
-Open [docs/index.html](docs/index.html) in a browser. It is a self-contained static site with relative asset links. It can also run offline after downloading the repository. The cost lab implements the two-of-three special case. It exports input for the general Python solver.
+Open [docs/index.html](docs/index.html) in a browser. It is a self-contained static site with relative asset links. It can also run offline after downloading the repository. The agent walkthrough uses [generated decisions](docs/profiles.js) from the Python reference. The cost lab implements the two-of-three special case. It exports input for the general Python solver.
 
 The website source lives in `main/docs`. The `gh-pages` publishing branch contains the contents of that directory at its root. Keep the two in sync when publishing changes.
 

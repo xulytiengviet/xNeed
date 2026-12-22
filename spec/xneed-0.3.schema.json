@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/xulytiengviet/xNeed/main/spec/xneed-0.3.schema.json",
+  "title": "xNeed Protocol 0.3 message or decision",
+  "oneOf": [{"$ref":"#/$defs/message"}, {"$ref":"#/$defs/packet"}],
+  "$defs": {
+    "id": {"type":"string", "pattern":"^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$", "maxLength":96},
+    "units": {"type":"integer", "minimum":0, "maximum":1000000000000},
+    "value": {"type":"integer", "enum":[-1,1]},
+    "identity": {
+      "type":"object",
+      "required":["protocol","scope","request_id","input_ref","unit","profile","revision"],
+      "properties": {
+        "protocol":{"const":"xneed/0.3"},
+        "scope":{"$ref":"#/$defs/id"},
+        "request_id":{"$ref":"#/$defs/id"},
+        "input_ref":{"$ref":"#/$defs/id"},
+        "unit":{"$ref":"#/$defs/id"},
+        "profile":{"enum":["paid-api","search","rag","data","custom"]},
+        "revision":{"$ref":"#/$defs/id"}
+      }
+    },
+    "tool": {
+      "type":"object",
+      "additionalProperties":false,
+      "required":["id","price","pass_pct","bounds"],
+      "properties": {
+        "id":{"$ref":"#/$defs/id"},
+        "price":{"$ref":"#/$defs/units"},
+        "pass_pct":{"type":"integer","minimum":1,"maximum":99},
+        "bounds":{"type":"array","minItems":2,"maxItems":2,
+                  "items":{"type":"integer","minimum":0,"maximum":100}}
+      }
+    },
+    "request": {
+      "type":"object",
+      "allOf":[{"$ref":"#/$defs/identity"}],
+      "unevaluatedProperties":false,
+      "required":["budget","tools","table"],
+      "properties": {
+        "budget":{"$ref":"#/$defs/units"},
+        "tools":{"type":"array","items":{"$ref":"#/$defs/tool"},"minItems":1,"maxItems":9},
+        "table":{"type":"array","items":{"type":"integer","enum":[0,1]},"minItems":2,"maxItems":512}
+      }
+    },
+    "observation": {
+      "type":"object",
+      "additionalProperties":false,
+      "required":["tool","value","evidence_ref"],
+      "properties": {
+        "tool":{"$ref":"#/$defs/id"},
+        "value":{"$ref":"#/$defs/value"},
+        "evidence_ref":{"$ref":"#/$defs/id"}
+      }
+    },
+    "message": {
+      "type":"object",
+      "additionalProperties":false,
+      "required":["request","history"],
+      "properties": {
+        "request":{"$ref":"#/$defs/request"},
+        "history":{"type":"array","items":{"$ref":"#/$defs/observation"},"maxItems":9}
+      }
+    },
+    "packet": {
+      "type":"object",
+      "allOf":[{"$ref":"#/$defs/identity"}],
+      "unevaluatedProperties":false,
+      "required":["strategy","step","spent","remaining","status"],
+      "properties": {
+        "step":{"type":"integer","minimum":0,"maximum":9},
+        "spent":{"$ref":"#/$defs/units"},
+        "remaining":{"$ref":"#/$defs/units"}
+      },
+      "oneOf":[
+        {
+          "required":["tool","price","expected","worst","pair","outcomes"],
+          "properties":{
+            "status":{"const":"ASK"},
+            "strategy":{"enum":["ADAPTIVE","ADAPTIVE_ONLY","FIXED"]},
+            "tool":{"$ref":"#/$defs/id"},
+            "price":{"$ref":"#/$defs/units"},
+            "expected":{"type":"string","pattern":"^(0|[1-9][0-9]*)(/[1-9][0-9]*)?$"},
+            "worst":{"$ref":"#/$defs/units"},
+            "pair":{"type":"array","minItems":2,"maxItems":2,"uniqueItems":true,
+                    "items":{"type":"integer","minimum":0,"maximum":511}},
+            "outcomes":{"enum":[[0,1],[1,0]]}
+          }
+        },
+        {
+          "required":["decision","worst","expected"],
+          "properties":{
+            "status":{"const":"DONE"},
+            "strategy":{"enum":["ADAPTIVE","ADAPTIVE_ONLY","FIXED"]},
+            "decision":{"$ref":"#/$defs/value"},
+            "worst":{"const":0},
+            "expected":{"const":"0"}
+          }
+        },
+        {
+          "required":["reason"],
+          "properties":{
+            "status":{"const":"HOLD"},
+            "strategy":{"const":"HOLD"},
+            "reason":{"const":"no_guaranteed_path_within_budget"}
+          }
+        }
+      ]
+    }
+  }
+}

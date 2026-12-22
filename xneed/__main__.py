@@ -7,7 +7,6 @@ import sys
 from pathlib import Path
 
 from . import __version__, guard, plan, threshold
-
 from .protocol import MAX_BYTES, handle, profile, read_json
 
 
