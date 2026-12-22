@@ -1,0 +1,52 @@
+{
+  "request": {
+    "protocol": "xneed/0.3",
+    "scope": "demo",
+    "request_id": "job-1",
+    "input_ref": "item-1",
+    "unit": "credit",
+    "profile": "data",
+    "revision": "example-1",
+    "tools": [
+      {
+        "id": "valid_schema",
+        "price": 0,
+        "pass_pct": 90,
+        "bounds": [
+          70,
+          98
+        ]
+      },
+      {
+        "id": "unique_record",
+        "price": 1,
+        "pass_pct": 85,
+        "bounds": [
+          65,
+          95
+        ]
+      },
+      {
+        "id": "valid_domain",
+        "price": 3,
+        "pass_pct": 90,
+        "bounds": [
+          70,
+          99
+        ]
+      }
+    ],
+    "budget": 4,
+    "table": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ]
+  },
+  "history": []
+}

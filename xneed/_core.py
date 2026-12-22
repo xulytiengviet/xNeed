@@ -40,15 +40,18 @@ class _Planner:
 
     def __init__(self, table: Sequence[int], prices: Sequence[int],
                  positive_pct: Sequence[int], budget: int, facts: Sequence[int] | None,
-                 version: str) -> None:
+                 version: str, *, free_reads: bool = False) -> None:
         self.n = len(prices)
         _size(self.n)
         if type(budget) is not int or budget < 0:
             raise ValueError("Budget must be a nonnegative integer")
         if not isinstance(version, str) or not version.strip():
             raise ValueError("Provide a nonempty policy version")
-        if any(type(c) is not int or c <= 0 for c in prices):
-            raise ValueError("Prices must be positive integers")
+        if type(free_reads) is not bool:
+            raise ValueError("free_reads must be boolean")
+        minimum = 0 if free_reads else 1
+        if any(type(c) is not int or c < minimum for c in prices):
+            raise ValueError(f"Prices must be integers >= {minimum}")
         self.facts = (0,) * self.n if facts is None else tuple(facts)
         self.size = 1 << self.n
         _validate(self.facts, self.n, -1, 1, "facts")

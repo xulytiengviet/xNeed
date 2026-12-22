@@ -1,0 +1,39 @@
+{
+  "request": {
+    "protocol": "xneed/0.3",
+    "scope": "demo",
+    "request_id": "job-1",
+    "input_ref": "item-1",
+    "unit": "credit",
+    "profile": "paid-api",
+    "revision": "example-1",
+    "tools": [
+      {
+        "id": "fresh_cache",
+        "price": 0,
+        "pass_pct": 70,
+        "bounds": [
+          50,
+          85
+        ]
+      },
+      {
+        "id": "paid_lookup",
+        "price": 8,
+        "pass_pct": 95,
+        "bounds": [
+          80,
+          99
+        ]
+      }
+    ],
+    "budget": 8,
+    "table": [
+      0,
+      1,
+      1,
+      1
+    ]
+  },
+  "history": []
+}

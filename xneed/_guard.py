@@ -80,14 +80,14 @@ def _compile(solver: _Planner, order: tuple[int, ...] | None) -> tuple[Record, l
 
 def guard(table: Sequence[int], prices: Sequence[int], positive_pct: Sequence[int],
           budget: int, bounds: Bounds, order: Sequence[int] | None = None,
-          version: str = "v1") -> Record:
+          version: str = "v1", *, free_reads: bool = False) -> Record:
     """Select a tree at the start. Follow that tree for the whole task.
 
     Compare to the caller's fixed priority list, skipping irrelevant tests.
     Switch only if the full interval favors adaptation or the fallback exceeds
     the hard budget. HOLD if no guaranteed solution exists.
     """
-    solver = _Planner(table, prices, positive_pct, budget, None, version)
+    solver = _Planner(table, prices, positive_pct, budget, None, version, free_reads=free_reads)
     indices = tuple(range(solver.n))
     priority = indices if order is None else tuple(order)
     if any(type(i) is not int for i in priority) or sorted(priority) != list(indices):

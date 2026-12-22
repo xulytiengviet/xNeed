@@ -1,0 +1,52 @@
+{
+  "request": {
+    "protocol": "xneed/0.3",
+    "scope": "demo",
+    "request_id": "job-1",
+    "input_ref": "item-1",
+    "unit": "credit",
+    "profile": "rag",
+    "revision": "example-1",
+    "tools": [
+      {
+        "id": "exact_passage",
+        "price": 0,
+        "pass_pct": 40,
+        "bounds": [
+          20,
+          65
+        ]
+      },
+      {
+        "id": "lexical_passages",
+        "price": 2,
+        "pass_pct": 70,
+        "bounds": [
+          45,
+          85
+        ]
+      },
+      {
+        "id": "vector_passages",
+        "price": 6,
+        "pass_pct": 75,
+        "bounds": [
+          45,
+          90
+        ]
+      }
+    ],
+    "budget": 8,
+    "table": [
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "history": []
+}

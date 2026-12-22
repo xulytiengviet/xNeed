@@ -1,0 +1,52 @@
+{
+  "request": {
+    "protocol": "xneed/0.3",
+    "scope": "demo",
+    "request_id": "job-1",
+    "input_ref": "item-1",
+    "unit": "credit",
+    "profile": "search",
+    "revision": "example-1",
+    "tools": [
+      {
+        "id": "local_index",
+        "price": 0,
+        "pass_pct": 65,
+        "bounds": [
+          45,
+          80
+        ]
+      },
+      {
+        "id": "web_search",
+        "price": 4,
+        "pass_pct": 25,
+        "bounds": [
+          15,
+          35
+        ]
+      },
+      {
+        "id": "specialist_search",
+        "price": 6,
+        "pass_pct": 80,
+        "bounds": [
+          70,
+          95
+        ]
+      }
+    ],
+    "budget": 10,
+    "table": [
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "history": []
+}

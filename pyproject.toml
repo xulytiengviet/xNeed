@@ -4,14 +4,17 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "xneed"
-version = "0.2.0"
-description = "Exact, budget-aware selection of binary tool calls for AI agents"
+version = "0.3.0"
+description = "xNeed Protocol for budget-aware tool calls by AI agents"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{name = "Long Ngo"}]
 dependencies = []
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.29,<2"]
 
 [project.urls]
 Repository = "https://github.com/xulytiengviet/xNeed"
@@ -20,6 +23,7 @@ Issues = "https://github.com/xulytiengviet/xNeed/issues"
 
 [project.scripts]
 xneed = "xneed.__main__:main"
+xneed-mcp = "xneed.mcp_server:main"
 
 [tool.setuptools]
 packages = ["xneed"]
